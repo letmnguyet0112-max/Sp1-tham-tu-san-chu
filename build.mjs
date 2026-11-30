@@ -12,13 +12,8 @@ for(const name of existing){
   if(!res.ok) throw new Error('existing '+name+': '+res.status);
   await fs.writeFile(path.join(audioDir,name),Buffer.from(await res.arrayBuffer()));
 }
-const newAssets={'cheer.mp3':"https://dnznrvs05pmza.cloudfront.net/audio_sfx/0c4dc1d4-885e-4283-817f-e6d2f9be082b/SP1_Reo_ho_vo_tay_lon.mp3?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiZDQ5YWMzZjcwZDE5MDA3YSIsImJ1Y2tldCI6InJ1bndheS10YXNrLWFydGlmYWN0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc5MDc4NzcwM30.b3QqhqmFo0U9yvLUsYgxX2EVWvv_m2DKjRuXCNt6b8M"};
-for(const [name,url] of Object.entries(newAssets)){
-  const res=await fetch(url);
-  if(!res.ok) throw new Error('new '+name+': '+res.status);
-  await fs.writeFile(path.join(audioDir,name),Buffer.from(await res.arrayBuffer()));
-}
-console.log('Built SP1 with '+(existing.length+Object.keys(newAssets).length)+' audio files.');
+await fs.copyFile(path.join(audioDir,'applause.mp3'),path.join(audioDir,'cheer.mp3'));
+console.log('Built SP1 with existing applause as cheer fallback.');
 
 // SP2 magic-theater game
 const sp2Out=path.join(out,'sp2'),sp2Audio=path.join(sp2Out,'audio');
