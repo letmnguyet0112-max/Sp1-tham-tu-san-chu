@@ -64,8 +64,16 @@ function duckMusic(low){if(musicGain&&musicCtx&&musicCtx.state!=='closed')musicG
 function stopAudio(){if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null}if(window.speechSynthesis)window.speechSynthesis.cancel()}
 function play(key,then){if(!soundOn){if(then)then();return}stopAudio();duckMusic(true);const a=new Audio(AUDIO[key]);currentAudio=a;a.volume=key==='success'?0.7:0.98;const end=()=>{currentAudio=null;duckMusic(false);if(then)then()};a.onended=end;a.onerror=end;a.play().catch(end)}
 function playInstruction(){
- if(screen===3){wordListening=true;render();play('task3',()=>{wordListening=false;render()});return}
- play(screen===0?'intro':'task'+screen)
+ if(screen===0){play('intro');return}
+ if(!soundOn)return;
+ const lines={1:'Các thám tử nhí ơi! Hãy tìm và chạm vào cả hai chữ mờ trong khu vườn nhé.',2:'Hãy chọn hình có tên bắt đầu bằng chữ mờ.',3:'Con hãy nghe từ kem. Chữ mờ nằm ở đầu, giữa hay cuối từ?',4:'Con hãy chọn từ có chữ mờ.',5:'Chữ nào gần giống chữ mờ nhưng không phải chữ mờ?',6:'Con hãy chỉ từng chữ mờ và đếm xem có bao nhiêu chữ mờ nhé.',7:'Hãy chọn tất cả các bạn có tên bắt đầu bằng chữ mờ.',8:'Bây giờ hãy tìm một chữ mờ thật trong lớp. Khi tìm thấy, con quay lại và bấm nút nhé.'};
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+ stopAudio();duckMusic(true);
+ const u=new SpeechSynthesisUtterance(lines[screen]);u.lang='vi-VN';u.rate=0.88;
+ const voices=speechSynthesis.getVoices();const v=voices.find(v=>/^vi/i.test(v.lang)&&/hoai|hoài|female/i.test(v.name))||voices.find(v=>/^vi/i.test(v.lang));if(v)u.voice=v;
+ if(screen===3){wordListening=true;render()}
+ const end=()=>{duckMusic(false);if(wordListening){wordListening=false;render()}};
+ u.onend=end;u.onerror=end;speechSynthesis.speak(u);
 }
 function correct(extra=''){done=true;feedback='ok';hint=extra;play('success',()=>play('yeah'));render()}
 function wrong(){feedback='retry';hint='';play('retryCue',()=>play('retry'));render()}
