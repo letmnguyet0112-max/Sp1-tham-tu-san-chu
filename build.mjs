@@ -25,7 +25,7 @@ console.log('Built SP2 with '+Object.keys(sp2Assets).length+' audio files.');
  // Generate corrected Vietnamese narration, fail build rather than publish incorrect audio.
  const {execFileSync}=await import('node:child_process');
  execFileSync('python3',['-m','pip','install','--quiet','--break-system-packages','edge-tts'],{stdio:'inherit'});
- for(const [name,words] of [['task1.mp3','Con hãy quan sát thật kỹ ba chữ cái trên sân khấu nhé!'],['task5.mp3','Con hãy quan sát thật kỹ và ghi nhớ thứ tự các chữ cái nhé!'],['task6.mp3','Hai chữ đã đổi chỗ. Con hãy chọn cặp chữ bị đổi chỗ nhé! Cặp thứ nhất: chữ ô và chữ ơ. Cặp thứ hai: chữ a và chữ ă. Cặp thứ ba: chữ o và chữ a.']]){
+ for(const [name,words] of [['task1.mp3','Con hãy quan sát thật kỹ ba chữ cái trên sân khấu nhé!'],['task5.mp3','Con hãy quan sát thật kỹ và ghi nhớ thứ tự các chữ cái nhé!'],['task6.mp3','Hai chữ đã đổi chỗ. Con hãy chọn cặp chữ bị đổi chỗ nhé! Cặp thứ nhất: chữ ô và chữ ơ. Cặp thứ hai: chữ a và chữ a có dấu cong phía trên. Cặp thứ ba: chữ o và chữ a.']]){
  execFileSync('python3',['-m','edge_tts','--voice','vi-VN-HoaiMyNeural','--text',words,'--write-media',path.join(sp2Audio,name)],{stdio:'inherit',timeout:90000});
  }
 
