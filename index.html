@@ -62,7 +62,7 @@ function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if
 function toggleMusic(){musicOn=!musicOn;if(musicOn)startMusic();else stopMusic();render()}
 function duckMusic(low){if(musicGain&&musicCtx&&musicCtx.state!=='closed')musicGain.gain.setTargetAtTime(low?.18:.75,musicCtx.currentTime,.05)}
 function stopAudio(){if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null}if(window.speechSynthesis)window.speechSynthesis.cancel()}
-function play(key,then){if(!soundOn){if(then)then();return}stopAudio();duckMusic(true);const a=new Audio(AUDIO[key]);currentAudio=a;a.volume=key==='success'?0.7:0.98;const end=()=>{currentAudio=null;duckMusic(false);if(then)then()};a.onended=end;a.onerror=end;a.play().catch(end)}
+function play(key,then){if(!soundOn){if(then)then();return}stopAudio();duckMusic(true);const a=new Audio(AUDIO[key]);currentAudio=a;a.volume=key==='success'?0.7:0.98;const end=()=>{currentAudio=null;duckMusic(false);if(then)then()};a.onended=end;a.onerror=end;if(/^task[1-8]$/.test(key)){a.addEventListener('loadedmetadata',()=>{a.currentTime=Math.min(1.65,Math.max(0,a.duration-0.5));a.play().catch(end)},{once:true});a.load()}else a.play().catch(end)}
 function playInstruction(){
  if(screen===3){wordListening=true;render();play('task3',()=>{wordListening=false;render()});return}
  play(screen===0?'intro':'task'+screen)
